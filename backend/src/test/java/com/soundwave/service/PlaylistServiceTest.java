@@ -3,6 +3,8 @@ package com.soundwave.service;
 import com.soundwave.dto.request.PlaylistRequest;
 import com.soundwave.dto.response.PlaylistResponse;
 import com.soundwave.entity.Playlist;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import com.soundwave.entity.Song;
 import com.soundwave.entity.User;
 import com.soundwave.exception.ResourceNotFoundException;
@@ -27,21 +29,16 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 @DisplayName("PlaylistService Unit Tests")
 class PlaylistServiceTest {
 
-    @Mock
-    private PlaylistRepository playlistRepository;
-    @Mock
-    private UserRepository userRepository;
-    @Mock
-    private SongRepository songRepository;
-    @Mock
-    private SongService songService;
-    @Mock
-    private MeterRegistry meterRegistry;
-    @Mock
-    private Counter counter;
+    @Mock private PlaylistRepository playlistRepository;
+    @Mock private UserRepository userRepository;
+    @Mock private SongRepository songRepository;
+    @Mock private SongService songService;
+    @Mock private MeterRegistry meterRegistry;
+    @Mock private Counter counter;
 
     @InjectMocks
     private PlaylistService playlistService;
@@ -81,7 +78,6 @@ class PlaylistServiceTest {
     @DisplayName("Should delete owned playlist")
     void delete_shouldDelete_whenOwner() {
         when(playlistRepository.findById(1L)).thenReturn(Optional.of(playlist));
-        when(userRepository.findByEmail("owner@test.com")).thenReturn(Optional.of(owner));
 
         playlistService.delete(1L, "owner@test.com");
 

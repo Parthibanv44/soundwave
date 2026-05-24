@@ -2,7 +2,8 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../core/services/auth.service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'sw-register',
@@ -65,7 +66,7 @@ export class RegisterComponent {
     this.errorMessage = '';
     this.authService.register(this.email, this.username, this.password).subscribe({
       next: () => this.router.navigate(['/home']),
-      error: (err) => {
+      error: (err: HttpErrorResponse) => {
         this.errorMessage = err.status === 409 ? 'Email already registered.' : 'Registration failed. Try again.';
         this.loading = false;
       }

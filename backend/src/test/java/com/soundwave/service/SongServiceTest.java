@@ -30,16 +30,11 @@ import static org.mockito.Mockito.*;
 @DisplayName("SongService Unit Tests")
 class SongServiceTest {
 
-    @Mock
-    private SongRepository songRepository;
-    @Mock
-    private UserRepository userRepository;
-    @Mock
-    private MeterRegistry meterRegistry;
-    @Mock
-    private Counter counter;
-    @Mock
-    private AtomicInteger activeStreamsCounter;
+    @Mock private SongRepository songRepository;
+    @Mock private UserRepository userRepository;
+    @Mock private MeterRegistry meterRegistry;
+    @Mock private Counter counter;
+    @Mock private AtomicInteger activeStreamsCounter;
 
     @InjectMocks
     private SongService songService;

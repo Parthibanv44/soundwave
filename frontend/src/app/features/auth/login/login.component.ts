@@ -2,7 +2,8 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../core/services/auth.service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'sw-login',
@@ -48,11 +49,11 @@ import { AuthService } from '../../core/services/auth.service';
           <p class="text-sm text-muted text-center">Demo credentials:</p>
           <div class="cred-row">
             <span class="badge badge-green">Admin</span>
-            <span class="text-sm text-muted">admin@soundwave.com / Admin@123</span>
+            <span class="text-sm text-muted">admin&#64;soundwave.com / Admin&#64;123</span>
           </div>
           <div class="cred-row">
             <span class="badge badge-gray">User</span>
-            <span class="text-sm text-muted">user@soundwave.com / User@123</span>
+            <span class="text-sm text-muted">user&#64;soundwave.com / User&#64;123</span>
           </div>
         </div>
       </div>
@@ -81,7 +82,7 @@ export class LoginComponent {
     this.errorMessage = '';
     this.authService.login(this.email, this.password).subscribe({
       next: () => this.router.navigate(['/home']),
-      error: (err) => {
+      error: (err: HttpErrorResponse) => {
         this.errorMessage = err.status === 401 ? 'Invalid email or password.' : 'Login failed. Please try again.';
         this.loading = false;
       }

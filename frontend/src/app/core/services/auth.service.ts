@@ -7,8 +7,9 @@ import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly TOKEN_KEY = 'sw_token';
-  private readonly USER_KEY = 'sw_user';
+  private readonly TOKEN_KEY = environment.token.storageKey;
+  private readonly USER_KEY = environment.token.userStorageKey;
+  private readonly API_URL = environment.apiUrl;
 
   // Signals for reactive state
   private _currentUser = signal<User | null>(this.loadStoredUser());
@@ -21,12 +22,12 @@ export class AuthService {
   constructor(private http: HttpClient, private router: Router) {}
 
   login(email: string, password: string): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${environment.apiUrl}/auth/login`, { email, password })
+    return this.http.post<AuthResponse>(`${this.API_URL}${environment.endpoints.auth.login}`, { email, password })
       .pipe(tap(response => this.storeSession(response)));
   }
 
   register(email: string, username: string, password: string): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${environment.apiUrl}/auth/register`, { email, username, password })
+    return this.http.post<AuthResponse>(`${this.API_URL}${environment.endpoints.auth.register}`, { email, username, password })
       .pipe(tap(response => this.storeSession(response)));
   }
 
