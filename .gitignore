@@ -1,0 +1,38 @@
+# ===== Backend =====
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+backend/*.jar
+!backend/.mvn/wrapper/maven-wrapper.properties
+backend/.settings/
+backend/.project
+backend/.classpath
+backend/.factorypath
+
+# ===== Frontend =====
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ===== Env / Secrets =====
+*.env
+.env
+*.env.local
+
+# ===== Docker =====
+docker-volumes/
+
+# ===== Logs =====
+*.log
+logs/
+
+# ===== OS =====
+.DS_Store
+desktop.ini
