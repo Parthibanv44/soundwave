@@ -36,11 +36,13 @@ public class SecurityConfig {
     private static final String[] PUBLIC_PATHS = {
             "/api/auth/**",
             "/api/songs", "/api/songs/top",
+            "/api/songs/*/stream",    // HTML5 audio cannot send Authorization headers
             "/api/artists", "/api/artists/**",
             "/api/albums/**",
             "/api/search",
             "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
-            "/actuator/**"
+            "/actuator/**",
+            "/audio/**"               // static bundled audio files
     };
 
     @Bean

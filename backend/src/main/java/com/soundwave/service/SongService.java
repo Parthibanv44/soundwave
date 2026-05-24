@@ -32,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
@@ -92,7 +93,7 @@ public class SongService {
         Song song = songRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Song", id));
 
-        // Increment play count
+        // Increment play count & metrics
         songRepository.incrementPlayCount(id);
         meterRegistry.counter("soundwave.songs.streamed").increment();
         activeStreamsCounter.incrementAndGet();
@@ -100,18 +101,42 @@ public class SongService {
         log.info("Streaming song: id={}, title='{}', user={}", id, song.getTitle(), userEmail);
 
         try {
-            Path filePath = Paths.get(audioStoragePath).resolve(song.getFilePath().replaceFirst("^/audio/", ""));
+            String filePath = song.getFilePath();
+
+            // ── Static resource (/audio/filename.mp3) — redirect to Spring's static server ──
+            if (filePath != null && filePath.startsWith("/audio/")) {
+                activeStreamsCounter.decrementAndGet();
+                String baseUrl = request.getScheme() + "://" + request.getServerName()
+                        + ":" + request.getServerPort();
+                return ResponseEntity.status(HttpStatus.FOUND)
+                        .location(URI.create(baseUrl + filePath))
+                        .header(HttpHeaders.CONTENT_TYPE, "audio/mpeg")
+                        .build();
+            }
+
+            // ── External URL (http/https) — redirect the browser directly ────────
+            if (filePath != null && (filePath.startsWith("http://") || filePath.startsWith("https://"))) {
+                activeStreamsCounter.decrementAndGet();
+                return ResponseEntity.status(HttpStatus.FOUND)
+                        .location(URI.create(filePath))
+                        .header(HttpHeaders.CONTENT_TYPE, "audio/mpeg")
+                        .build();
+            }
+
+
+            // ── Local disk file ──────────────────────────────────────────────────
+            Path localPath = Paths.get(audioStoragePath)
+                    .resolve(filePath != null ? filePath.replaceFirst("^/audio/", "") : "");
             Resource resource;
             try {
-                resource = new UrlResource(filePath.toUri());
+                resource = new UrlResource(localPath.toUri());
             } catch (MalformedURLException e) {
-                // File not found on disk — return placeholder for demo
                 activeStreamsCounter.decrementAndGet();
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
             }
 
             if (!resource.exists()) {
-                log.warn("Audio file not found on disk: {}", filePath);
+                log.warn("Audio file not found on disk: {}", localPath);
                 activeStreamsCounter.decrementAndGet();
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
             }
