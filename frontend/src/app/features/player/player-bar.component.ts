@@ -1,6 +1,7 @@
 import { Component, inject, computed, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PlayerService } from '../../core/services/player.service';
+import { LibraryService } from '../../core/services/library.service';
 
 @Component({
   selector: 'sw-player-bar',
@@ -11,6 +12,7 @@ import { PlayerService } from '../../core/services/player.service';
 })
 export class PlayerBarComponent implements AfterViewInit {
   player = inject(PlayerService);
+  library = inject(LibraryService);
   @ViewChild('audioElement') audioElement!: ElementRef<HTMLAudioElement>;
 
   ngAfterViewInit(): void {
@@ -35,5 +37,13 @@ export class PlayerBarComponent implements AfterViewInit {
   onVolumeChange(event: Event): void {
     const val = parseFloat((event.target as HTMLInputElement).value);
     this.player.setVolume(val);
+  }
+
+  toggleLike(): void {
+    this.player.toggleLikeCurrentSong();
+  }
+
+  isCurrentSongLiked(): boolean {
+    return this.player.isCurrentSongLiked();
   }
 }

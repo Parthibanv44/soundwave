@@ -1,12 +1,18 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
 import { Song } from '../models/models';
 import { environment } from '../../../environments/environment';
+import { PersistenceService, PlayerState as SavedPlayerState } from './persistence.service';
+import { LibraryService } from './library.service';
 
 export type PlayerState = 'playing' | 'paused' | 'stopped' | 'loading';
 
 @Injectable({ providedIn: 'root' })
 export class PlayerService {
   private audio: HTMLAudioElement | null = null;
+  private persistence = inject(PersistenceService);
+  private library = inject(LibraryService);
+  private songsById: Map<number, Song> = new Map();
+  private lastTrackedSongId: number | null = null;
 
   // Signal-based state
   private _currentSong = signal<Song | null>(null);
@@ -33,7 +39,6 @@ export class PlayerService {
   );
 
   constructor() {
-    // Initialize with a fallback audio element (in case HTML element is not ready)
     this.audio = new Audio();
     this.initAudioListeners();
     if (this.audio) {
@@ -58,9 +63,15 @@ export class PlayerService {
     this.audio.addEventListener('durationchange', () => {
       if (this.audio) this._duration.set(this.audio.duration || 0);
     });
-    this.audio.addEventListener('playing', () => this._state.set('playing'));
-    this.audio.addEventListener('pause', () => this._state.set('paused'));
-    this.audio.addEventListener('ended', () => this.next());
+    this.audio.addEventListener('playing', () => {
+      this._state.set('playing');
+      this.savePlayerState();
+    });
+    this.audio.addEventListener('pause', () => {
+      this._state.set('paused');
+      this.savePlayerState();
+    });
+    this.audio.addEventListener('ended', () => this.onSongEnded());
     this.audio.addEventListener('waiting', () => this._state.set('loading'));
     this.audio.addEventListener('canplay', () => this.onAudioCanPlay());
     this.audio.addEventListener('error', (event) => this.onAudioError(event));
@@ -81,6 +92,28 @@ export class PlayerService {
     this._state.set('stopped');
   }
 
+  private onSongEnded(): void {
+    const song = this._currentSong();
+    if (song && song.id !== this.lastTrackedSongId) {
+      this.lastTrackedSongId = song.id;
+      this.library.addToHistory(song);
+    }
+    this.next();
+  }
+
+  private savePlayerState(): void {
+    const current = this._currentSong();
+    const queue = this._queue();
+    const state: SavedPlayerState = {
+      currentSongId: current?.id ?? null,
+      queueIds: queue.map(s => s.id),
+      queueIndex: this._queueIndex(),
+      progress: this._progress(),
+      isPlaying: this._state() === 'playing'
+    };
+    this.persistence.savePlayerState(state);
+  }
+
   playSong(song: Song, queue?: Song[]): void {
     if (!this.audio) {
       console.error('Audio element not initialized');
@@ -89,9 +122,13 @@ export class PlayerService {
     if (queue) {
       this._queue.set(queue);
       this._queueIndex.set(queue.findIndex(s => s.id === song.id));
+      queue.forEach(s => this.songsById.set(s.id, s));
     }
     this._currentSong.set(song);
+    this.songsById.set(song.id, song);
     this._state.set('loading');
+    this.lastTrackedSongId = null;
+    
     const streamUrl = `${environment.apiUrl}/songs/${song.id}/stream`;
     console.log('Loading audio from:', streamUrl, 'Song ID:', song.id);
     this.audio.src = streamUrl;
@@ -105,6 +142,8 @@ export class PlayerService {
       });
       this._state.set('stopped');
     });
+    
+    this.savePlayerState();
   }
 
   togglePlay(): void {
@@ -153,5 +192,23 @@ export class PlayerService {
 
   addToQueue(song: Song): void {
     this._queue.update(q => [...q, song]);
+    this.songsById.set(song.id, song);
+    this.savePlayerState();
+  }
+
+  isCurrentSongLiked(): boolean {
+    const song = this._currentSong();
+    return song ? this.library.isLiked(song.id) : false;
+  }
+
+  toggleLikeCurrentSong(): void {
+    const song = this._currentSong();
+    if (!song) return;
+
+    if (this.library.isLiked(song.id)) {
+      this.library.unlikeSong(song.id);
+    } else {
+      this.library.likeSong(song);
+    }
   }
 }

@@ -1,7 +1,7 @@
 <div class="library-page">
   <div class="library-header">
     <h1>📚 Your Library</h1>
-    <button class="btn-secondary" (click)="createPlaylist()">+ New Playlist</button>
+    <button class="btn-secondary" (click)="openCreatePlaylistModal()">+ New Playlist</button>
   </div>
 
   <!-- Tabs -->
@@ -13,8 +13,9 @@
 
   <!-- Playlists -->
   <div *ngIf="activeTab === 'playlists'">
-    <div class="grid-cards" *ngIf="playlists.length > 0">
-      <div class="card" *ngFor="let p of playlists" [routerLink]="['/playlist', p.id]">
+    <div *ngIf="isLoadingPlaylists()" class="loading">Loading playlists...</div>
+    <div class="grid-cards" *ngIf="!isLoadingPlaylists() && playlists().length > 0">
+      <div class="card" *ngFor="let p of playlists()" [routerLink]="['/playlist', p.id]">
         <div class="card-cover">
           <img [src]="p.coverUrl || 'https://misc.scdn.co/liked-songs/liked-songs-300.png'" [alt]="p.name" />
         </div>
@@ -22,7 +23,7 @@
         <div class="card-subtitle">{{ p.trackCount }} songs · {{ p.isPublic ? 'Public' : 'Private' }}</div>
       </div>
     </div>
-    <div *ngIf="playlists.length === 0" class="empty-state">
+    <div *ngIf="!isLoadingPlaylists() && playlists().length === 0" class="empty-state">
       <p>🎵</p>
       <p class="fw-bold">Create your first playlist</p>
       <p class="text-sm text-muted">Click "New Playlist" to get started</p>
@@ -31,8 +32,9 @@
 
   <!-- Liked Songs -->
   <div *ngIf="activeTab === 'liked'">
-    <div class="track-list" *ngIf="likedSongs.length > 0">
-      <div class="track-row" *ngFor="let song of likedSongs; let i = index" (click)="playSong(song)">
+    <div *ngIf="isLoadingLikes()" class="loading">Loading liked songs...</div>
+    <div class="track-list" *ngIf="!isLoadingLikes() && likedSongs().length > 0">
+      <div class="track-row" *ngFor="let song of likedSongs(); let i = index" (click)="playSong(song)">
         <div class="track-num">{{ i + 1 }}</div>
         <div class="track-info">
           <img [src]="song.coverUrl || 'assets/default-cover.png'" class="track-cover" [alt]="song.title" />
@@ -44,15 +46,16 @@
         <div class="track-duration">{{ formatDuration(song.durationSecs) }}</div>
       </div>
     </div>
-    <div *ngIf="likedSongs.length === 0" class="empty-state">
+    <div *ngIf="!isLoadingLikes() && likedSongs().length === 0" class="empty-state">
       <p>💜 Save songs by clicking the heart icon</p>
     </div>
   </div>
 
   <!-- History -->
   <div *ngIf="activeTab === 'history'">
-    <div class="track-list" *ngIf="history.length > 0">
-      <div class="track-row" *ngFor="let song of history; let i = index" (click)="playSong(song)">
+    <div *ngIf="isLoadingHistory()" class="loading">Loading history...</div>
+    <div class="track-list" *ngIf="!isLoadingHistory() && history().length > 0">
+      <div class="track-row" *ngFor="let song of history(); let i = index" (click)="playSong(song)">
         <div class="track-num">{{ i + 1 }}</div>
         <div class="track-info">
           <img [src]="song.coverUrl || 'assets/default-cover.png'" class="track-cover" [alt]="song.title" />
@@ -64,8 +67,15 @@
         <div class="track-duration">{{ formatDuration(song.durationSecs) }}</div>
       </div>
     </div>
-    <div *ngIf="history.length === 0" class="empty-state">
+    <div *ngIf="!isLoadingHistory() && history().length === 0" class="empty-state">
       <p>🎵 Start listening to build your history</p>
     </div>
   </div>
+
+  <!-- Create Playlist Modal -->
+  <sw-create-playlist-modal 
+    *ngIf="showCreateModal()"
+    (playlistCreated)="onPlaylistCreated($event.name, $event.description)"
+    (closed)="showCreateModal.set(false)"
+  />
 </div>

@@ -13,7 +13,9 @@
       <div class="player-title">{{ song.title }}</div>
       <div class="player-artist">{{ song.artist?.name }}</div>
     </div>
-    <button class="btn-icon heart-btn">💜</button>
+    <button class="btn-icon heart-btn" (click)="toggleLike()" [class.liked]="isCurrentSongLiked()">
+      {{ isCurrentSongLiked() ? '💜' : '🩶' }}
+    </button>
   </div>
 
   <!-- Controls -->
