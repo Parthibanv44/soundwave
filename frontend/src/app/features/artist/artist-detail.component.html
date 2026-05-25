@@ -1,0 +1,53 @@
+<div class="artist-detail-page" *ngIf="artist">
+  <!-- Hero -->
+  <div class="artist-hero">
+    <div class="hero-bg" [style.background-image]="'url(' + (artist.imageUrl || '') + ')'"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <img [src]="artist.imageUrl || 'assets/default-artist.png'" [alt]="artist.name" class="artist-avatar" />
+      <div class="artist-meta">
+        <span class="artist-type">Artist</span>
+        <h1>{{ artist.name }} <span *ngIf="artist.verified" class="badge badge-green" title="Verified">✓</span></h1>
+        <p *ngIf="artist.bio" class="artist-bio text-muted">{{ artist.bio }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popular Songs -->
+  <div class="artist-content">
+    <section *ngIf="songs.length > 0" class="section">
+      <div class="section-header"><h2>Popular</h2></div>
+      <div class="track-list">
+        <div class="track-row" *ngFor="let song of songs; let i = index" (click)="playSong(song)">
+          <div class="track-num">{{ i + 1 }}</div>
+          <div class="track-info">
+            <img [src]="song.coverUrl || 'assets/default-cover.png'" class="track-cover" [alt]="song.title" />
+            <div>
+              <div class="track-title">{{ song.title }}</div>
+              <div class="track-artist">{{ song.album?.title || 'Single' }}</div>
+            </div>
+          </div>
+          <div class="track-duration">{{ formatDuration(song.durationSecs) }}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Albums -->
+    <section *ngIf="albums.length > 0" class="section">
+      <div class="section-header"><h2>Albums</h2></div>
+      <div class="grid-cards">
+        <div class="card" *ngFor="let album of albums">
+          <div class="card-cover">
+            <img [src]="album.coverUrl || 'assets/default-cover.png'" [alt]="album.title" />
+          </div>
+          <div class="card-title">{{ album.title }}</div>
+          <div class="card-subtitle">{{ album.releaseDate ? (album.releaseDate | date:'yyyy') : '' }} · {{ album.albumType || 'Album' }}</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div *ngIf="loading" class="loading-state">
+  <div class="spinner"></div>
+</div>

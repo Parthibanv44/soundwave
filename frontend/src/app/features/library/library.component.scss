@@ -1,0 +1,5 @@
+.library-page { padding-bottom: 2rem; }
+.library-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; h1 { font-size: 2rem; font-weight: 800; } }
+.tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; }
+.tab { padding: 0.5rem 1rem; border-radius: var(--radius-full); border: none; background: var(--surface); color: var(--text-secondary); font-family: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: all 0.2s; &.active, &:hover { background: var(--surface-hover); color: var(--text-primary); } &.active { background: white; color: #000; } }
+.empty-state { text-align: center; padding: 4rem 2rem; color: var(--text-secondary); p { font-size: 1.25rem; &:first-child { font-size: 3rem; margin-bottom: 1rem; } } }

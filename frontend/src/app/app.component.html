@@ -1,0 +1,41 @@
+<div class="app-shell" [class.authenticated]="auth.isAuthenticated()">
+  <!-- Sidebar (only shown when authenticated) -->
+  <nav class="sidebar" *ngIf="auth.isAuthenticated()">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🎵</span>
+      <span class="logo-text">SoundWave</span>
+    </div>
+    <div class="sidebar-nav">
+      <a routerLink="/home" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">🏠</span> Home
+      </a>
+      <a routerLink="/search" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">🔍</span> Search
+      </a>
+      <a routerLink="/library" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📚</span> Your Library
+      </a>
+    </div>
+    <div class="sidebar-actions">
+      <button class="btn-create" routerLink="/library">
+        <span>+</span> Create Playlist
+      </button>
+      <button class="btn-liked" routerLink="/library">
+        💜 Liked Songs
+      </button>
+    </div>
+    <div class="sidebar-user" *ngIf="auth.currentUser()">
+      <img [src]="auth.currentUser()!.avatarUrl || defaultAvatar" alt="avatar" class="user-avatar" />
+      <span class="user-name">{{ auth.currentUser()!.username }}</span>
+      <button (click)="auth.logout()" class="btn-logout" title="Logout">⎋</button>
+    </div>
+  </nav>
+
+  <!-- Main content -->
+  <main class="main-content">
+    <router-outlet />
+  </main>
+
+  <!-- Persistent Player Bar (only when authenticated) -->
+  <sw-player-bar *ngIf="auth.isAuthenticated()" />
+</div>

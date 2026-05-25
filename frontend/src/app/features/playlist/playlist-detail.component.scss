@@ -1,0 +1,10 @@
+.playlist-hero { padding: 2rem; }
+.hero-content { display: flex; align-items: flex-end; gap: 2rem; }
+.playlist-cover { width: 200px; height: 200px; border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-lg); flex-shrink: 0; img { width: 100%; height: 100%; object-fit: cover; } }
+.playlist-meta { flex: 1; h1 { font-size: 3rem; font-weight: 900; margin: 0.5rem 0; } }
+.playlist-type { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+.hero-actions { display: flex; gap: 1rem; }
+.btn-play-lg { width: 56px; height: 56px; border-radius: 50%; background: var(--accent); border: none; cursor: pointer; color: #000; font-size: 1.4rem; font-weight: 900; display: flex; align-items: center; justify-content: center; transition: all 0.2s; &:hover { transform: scale(1.08); } }
+.track-list-section { padding: 2rem; }
+.empty-state { text-align: center; color: var(--text-secondary); padding: 3rem; }
+.loading-state { display: flex; justify-content: center; padding: 4rem; }

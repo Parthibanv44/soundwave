@@ -1,0 +1,52 @@
+<div class="player-bar" *ngIf="player.currentSong() as song">
+  <!-- Song Info -->
+  <div class="player-song">
+    <img [src]="song.coverUrl || 'assets/default-cover.png'"
+         [alt]="song.title" class="player-cover" />
+    <div class="player-song-details">
+      <div class="player-title">{{ song.title }}</div>
+      <div class="player-artist">{{ song.artist?.name }}</div>
+    </div>
+    <button class="btn-icon heart-btn">💜</button>
+  </div>
+
+  <!-- Controls -->
+  <div class="player-controls">
+    <div class="control-buttons">
+      <button class="btn-icon ctrl" [class.active]="player.isShuffled()"
+              (click)="player.toggleShuffle()" title="Shuffle">⇄</button>
+      <button class="btn-icon ctrl" (click)="player.previous()" title="Previous">⏮</button>
+      <button class="btn-play" (click)="player.togglePlay()">
+        {{ player.isPlaying() ? '⏸' : '▶' }}
+      </button>
+      <button class="btn-icon ctrl" (click)="player.next()" title="Next">⏭</button>
+      <button class="btn-icon ctrl" [class.active]="player.isRepeating()"
+              (click)="player.toggleRepeat()" title="Repeat">↻</button>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="progress-row">
+      <span class="time">{{ formatTime(player.progress()) }}</span>
+      <div class="progress-bar" (click)="seek($event)">
+        <div class="progress-track">
+          <div class="progress-fill" [style.width.%]="player.progressPercent()"></div>
+          <div class="progress-thumb" [style.left.%]="player.progressPercent()"></div>
+        </div>
+      </div>
+      <span class="time">{{ formatTime(player.duration()) }}</span>
+    </div>
+  </div>
+
+  <!-- Volume -->
+  <div class="player-volume">
+    <span class="vol-icon">{{ player.volume() === 0 ? '🔇' : player.volume() < 0.5 ? '🔉' : '🔊' }}</span>
+    <input type="range" class="volume-slider" min="0" max="1" step="0.01"
+           [value]="player.volume()"
+           (input)="onVolumeChange($event)" />
+  </div>
+</div>
+
+<!-- Empty player bar placeholder -->
+<div class="player-bar player-empty" *ngIf="!player.currentSong()">
+  <div class="empty-player-hint">🎵 Select a song to start playing</div>
+</div>

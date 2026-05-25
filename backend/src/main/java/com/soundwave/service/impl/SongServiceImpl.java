@@ -1,17 +1,18 @@
-package com.soundwave.service;
+package com.soundwave.service.impl;
 
-import com.soundwave.dto.response.ArtistResponse;
 import com.soundwave.dto.response.AlbumResponse;
+import com.soundwave.dto.response.ArtistResponse;
 import com.soundwave.dto.response.SongResponse;
-import com.soundwave.entity.Artist;
 import com.soundwave.entity.Album;
+import com.soundwave.entity.Artist;
 import com.soundwave.entity.Song;
 import com.soundwave.entity.User;
 import com.soundwave.exception.ResourceNotFoundException;
-import com.soundwave.repository.ArtistRepository;
 import com.soundwave.repository.AlbumRepository;
+import com.soundwave.repository.ArtistRepository;
 import com.soundwave.repository.SongRepository;
 import com.soundwave.repository.UserRepository;
+import com.soundwave.service.ISongService;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -30,7 +31,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.nio.file.Path;
@@ -43,7 +43,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class SongService {
+public class SongServiceImpl implements ISongService {
 
     private final SongRepository songRepository;
     private final UserRepository userRepository;
@@ -53,12 +53,14 @@ public class SongService {
     @Value("${soundwave.audio.storage-path:/data/audio}")
     private String audioStoragePath;
 
+    @Override
     @Transactional(readOnly = true)
     public Page<SongResponse> findAll(int page, int size, String sortBy) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).descending());
         return songRepository.findAll(pageable).map(song -> toResponse(song, null));
     }
 
+    @Override
     @Transactional(readOnly = true)
     public SongResponse findById(Long id, String currentUserEmail) {
         Song song = songRepository.findById(id)
@@ -67,6 +69,7 @@ public class SongService {
         return toResponse(song, user);
     }
 
+    @Override
     @Transactional(readOnly = true)
     public List<SongResponse> findTopPlayed(int limit) {
         Pageable pageable = PageRequest.of(0, limit);
@@ -75,18 +78,21 @@ public class SongService {
                 .collect(Collectors.toList());
     }
 
+    @Override
     @Transactional(readOnly = true)
     public Page<SongResponse> findByArtist(Long artistId, int page, int size) {
         return songRepository.findByArtistId(artistId, PageRequest.of(page, size))
                 .map(s -> toResponse(s, null));
     }
 
+    @Override
     @Transactional(readOnly = true)
     public Page<SongResponse> findByAlbum(Long albumId, int page, int size) {
         return songRepository.findByAlbumId(albumId, PageRequest.of(page, size))
                 .map(s -> toResponse(s, null));
     }
 
+    @Override
     @Transactional
     public ResponseEntity<Resource> streamSong(Long id, HttpServletRequest request,
             HttpServletResponse response, String userEmail) {
@@ -123,7 +129,6 @@ public class SongService {
                         .build();
             }
 
-
             // ── Local disk file ──────────────────────────────────────────────────
             Path localPath = Paths.get(audioStoragePath)
                     .resolve(filePath != null ? filePath.replaceFirst("^/audio/", "") : "");
@@ -155,6 +160,7 @@ public class SongService {
         }
     }
 
+    @Override
     public SongResponse toResponse(Song song, User currentUser) {
         Set<Song> likedSongs = currentUser != null ? currentUser.getLikedSongs() : Set.of();
         boolean liked = likedSongs.stream().anyMatch(ls -> ls.getId().equals(song.getId()));

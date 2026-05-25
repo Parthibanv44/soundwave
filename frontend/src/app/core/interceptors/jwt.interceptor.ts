@@ -6,6 +6,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const token = authService.getToken();
 
+
   // Don't add token to auth endpoints (login, register, logout)
   const isAuthEndpoint = req.url.includes('/auth/login') || 
                          req.url.includes('/auth/register') || 

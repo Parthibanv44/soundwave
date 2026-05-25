@@ -1,7 +1,7 @@
 package com.soundwave.controller;
 
 import com.soundwave.dto.response.SongResponse;
-import com.soundwave.service.SongService;
+import com.soundwave.service.ISongService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,7 +23,7 @@ import java.util.List;
 @Tag(name = "Songs", description = "Browse and stream songs")
 public class SongController {
 
-    private final SongService songService;
+    private final ISongService songService;
 
     @GetMapping
     @Operation(summary = "Get all songs (paginated)")

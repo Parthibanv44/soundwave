@@ -1,0 +1,81 @@
+<div class="search-page">
+  <div class="search-header">
+    <h1>Search</h1>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" placeholder="Songs, artists, albums..."
+             [(ngModel)]="query" (ngModelChange)="onQueryChange($event)" />
+      <button *ngIf="query" class="clear-btn" (click)="clearSearch()">✕</button>
+    </div>
+  </div>
+
+  <!-- Loading state -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p class="text-muted mt-2">Searching...</p>
+  </div>
+
+  <!-- Results -->
+  <div *ngIf="!loading && results && query" class="search-results">
+    <!-- Songs -->
+    <section *ngIf="results.songs.length > 0" class="section">
+      <div class="section-header"><h2>🎵 Songs</h2></div>
+      <div class="track-list">
+        <div class="track-row" *ngFor="let song of results.songs; let i = index"
+             (click)="playSong(song)">
+          <div class="track-num">{{ i + 1 }}</div>
+          <div class="track-info">
+            <img [src]="song.coverUrl || 'assets/default-cover.png'" class="track-cover" [alt]="song.title" />
+            <div>
+              <div class="track-title">{{ song.title }}</div>
+              <div class="track-artist">{{ song.artist?.name }}</div>
+            </div>
+          </div>
+          <div class="track-duration">{{ formatDuration(song.durationSecs) }}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Artists -->
+    <section *ngIf="results.artists.length > 0" class="section">
+      <div class="section-header"><h2>🎤 Artists</h2></div>
+      <div class="grid-cards">
+        <div class="card artist-card" *ngFor="let artist of results.artists" [routerLink]="['/artist', artist.id]">
+          <div class="artist-cover">
+            <img [src]="artist.imageUrl || 'assets/default-artist.png'" [alt]="artist.name" />
+          </div>
+          <div class="card-title text-center">{{ artist.name }}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Albums -->
+    <section *ngIf="results.albums.length > 0" class="section">
+      <div class="section-header"><h2>💿 Albums</h2></div>
+      <div class="grid-cards">
+        <div class="card" *ngFor="let album of results.albums" [routerLink]="['/album', album.id]">
+          <div class="card-cover">
+            <img [src]="album.coverUrl || 'assets/default-cover.png'" [alt]="album.title" />
+          </div>
+          <div class="card-title">{{ album.title }}</div>
+          <div class="card-subtitle">{{ album.artist?.name }}</div>
+        </div>
+      </div>
+    </section>
+
+    <div *ngIf="results.totalResults === 0" class="no-results">
+      <p>No results for "{{ query }}"</p>
+      <p class="text-sm text-muted">Try different keywords or check your spelling.</p>
+    </div>
+  </div>
+
+  <!-- Browse categories (when no search) -->
+  <div *ngIf="!query && !loading" class="browse-section">
+    <h2>Browse categories</h2>
+    <div class="genre-grid">
+      <div class="genre-card" *ngFor="let genre of genres" [style.background]="genre.bg" (click)="searchGenre(genre.name)">
+        {{ genre.emoji }} {{ genre.name }}
+      </div>
+    </div>
+  </div>
+</div>

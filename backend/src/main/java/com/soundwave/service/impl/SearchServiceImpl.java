@@ -1,9 +1,12 @@
-package com.soundwave.service;
+package com.soundwave.service.impl;
 
 import com.soundwave.dto.response.SearchResponse;
 import com.soundwave.repository.AlbumRepository;
 import com.soundwave.repository.ArtistRepository;
 import com.soundwave.repository.SongRepository;
+import com.soundwave.service.IArtistService;
+import com.soundwave.service.ISearchService;
+import com.soundwave.service.ISongService;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,15 +19,16 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class SearchService {
+public class SearchServiceImpl implements ISearchService {
 
     private final SongRepository songRepository;
     private final ArtistRepository artistRepository;
     private final AlbumRepository albumRepository;
-    private final SongService songService;
-    private final ArtistService artistService;
+    private final ISongService songService;
+    private final IArtistService artistService;
     private final MeterRegistry meterRegistry;
 
+    @Override
     @Transactional(readOnly = true)
     public SearchResponse search(String query, int limit) {
         meterRegistry.counter("soundwave.search.queries").increment();

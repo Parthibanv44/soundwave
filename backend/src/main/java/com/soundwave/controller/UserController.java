@@ -2,7 +2,7 @@ package com.soundwave.controller;
 
 import com.soundwave.dto.response.SongResponse;
 import com.soundwave.dto.response.UserResponse;
-import com.soundwave.service.UserService;
+import com.soundwave.service.IUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -21,7 +21,7 @@ import java.util.List;
 @SecurityRequirement(name = "bearerAuth")
 public class UserController {
 
-    private final UserService userService;
+    private final IUserService userService;
 
     @GetMapping("/me")
     @Operation(summary = "Get current user profile")

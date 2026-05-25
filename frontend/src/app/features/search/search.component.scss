@@ -1,0 +1,13 @@
+.search-page { padding-bottom: 2rem; }
+.search-header { margin-bottom: 2rem; h1 { margin-bottom: 1rem; font-size: 2rem; font-weight: 800; } }
+.search-box { position: relative; display: flex; align-items: center; }
+.search-icon { position: absolute; left: 1rem; font-size: 1rem; }
+.search-input { width: 100%; padding: 0.875rem 1rem 0.875rem 2.75rem; background: white; border: none; border-radius: var(--radius-full); color: #000; font-family: inherit; font-size: 1rem; outline: none; }
+.clear-btn { position: absolute; right: 1rem; background: none; border: none; cursor: pointer; color: #666; font-size: 1rem; }
+.loading-state { display: flex; flex-direction: column; align-items: center; padding: 3rem; }
+.no-results { text-align: center; padding: 3rem; color: var(--text-secondary); p { margin-bottom: 0.5rem; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); } }
+.artist-cover { width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; margin-bottom: 0.75rem; background: var(--surface); img { width: 100%; height: 100%; object-fit: cover; } }
+.genre-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.genre-card { border-radius: var(--radius-md); padding: 2.5rem 1rem; font-size: 1.25rem; font-weight: 800; color: white; cursor: pointer; transition: transform 0.2s; &:hover { transform: scale(1.03); } }
+.section { margin-bottom: 3rem; }
+.browse-section { h2 { font-size: 1.5rem; font-weight: 800; } }

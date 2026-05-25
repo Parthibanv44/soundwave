@@ -1,4 +1,4 @@
-package com.soundwave.service;
+package com.soundwave.service.impl;
 
 import com.soundwave.dto.request.PlaylistRequest;
 import com.soundwave.dto.response.PlaylistResponse;
@@ -12,6 +12,8 @@ import com.soundwave.exception.UnauthorizedException;
 import com.soundwave.repository.PlaylistRepository;
 import com.soundwave.repository.SongRepository;
 import com.soundwave.repository.UserRepository;
+import com.soundwave.service.IPlaylistService;
+import com.soundwave.service.ISongService;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,14 +26,15 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class PlaylistService {
+public class PlaylistServiceImpl implements IPlaylistService {
 
     private final PlaylistRepository playlistRepository;
     private final UserRepository userRepository;
     private final SongRepository songRepository;
-    private final SongService songService;
+    private final ISongService songService;
     private final MeterRegistry meterRegistry;
 
+    @Override
     @Transactional(readOnly = true)
     public List<PlaylistResponse> getUserPlaylists(String email) {
         User user = getUser(email);
@@ -39,6 +42,7 @@ public class PlaylistService {
                 .stream().map(this::toResponse).collect(Collectors.toList());
     }
 
+    @Override
     @Transactional(readOnly = true)
     public PlaylistResponse getById(Long id, String email) {
         Playlist playlist = playlistRepository.findByIdWithSongs(id)
@@ -49,6 +53,7 @@ public class PlaylistService {
         return toResponseWithSongs(playlist, email);
     }
 
+    @Override
     @Transactional
     public PlaylistResponse create(PlaylistRequest request, String email) {
         User user = getUser(email);
@@ -65,6 +70,7 @@ public class PlaylistService {
         return toResponse(playlist);
     }
 
+    @Override
     @Transactional
     public PlaylistResponse update(Long id, PlaylistRequest request, String email) {
         Playlist playlist = getOwnedPlaylist(id, email);
@@ -77,6 +83,7 @@ public class PlaylistService {
         return toResponse(playlistRepository.save(playlist));
     }
 
+    @Override
     @Transactional
     public void delete(Long id, String email) {
         Playlist playlist = getOwnedPlaylist(id, email);
@@ -84,6 +91,7 @@ public class PlaylistService {
         log.info("Playlist deleted: id={}, owner={}", id, email);
     }
 
+    @Override
     @Transactional
     public PlaylistResponse addSong(Long playlistId, Long songId, String email) {
         Playlist playlist = getOwnedPlaylist(playlistId, email);
@@ -96,6 +104,7 @@ public class PlaylistService {
         return toResponseWithSongs(playlist, email);
     }
 
+    @Override
     @Transactional
     public void removeSong(Long playlistId, Long songId, String email) {
         Playlist playlist = getOwnedPlaylist(playlistId, email);

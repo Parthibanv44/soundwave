@@ -1,0 +1,67 @@
+<div class="home-page">
+  <!-- Greeting -->
+  <div class="greeting">
+    <h1>{{ greeting }}, {{ auth.currentUser()?.username }}!</h1>
+  </div>
+
+  <!-- Top Charts -->
+  <section class="section">
+    <div class="section-header">
+      <h2>🔥 Top Charts</h2>
+    </div>
+    <div class="quick-play-grid" *ngIf="topSongs.length > 0">
+      <div class="quick-play-card" *ngFor="let song of topSongs.slice(0, 6)"
+           (click)="playSong(song)">
+        <img [src]="song.coverUrl || 'assets/default-cover.png'" alt="{{ song.title }}" class="qp-cover" />
+        <div class="qp-info">
+          <span class="qp-title">{{ song.title }}</span>
+          <span class="qp-artist">{{ song.artist?.name }}</span>
+        </div>
+        <button class="btn-play-sm" (click)="playSong(song); $event.stopPropagation()">▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- New Releases -->
+  <section class="section">
+    <div class="section-header">
+      <h2>🎵 Popular Songs</h2>
+      <a routerLink="/search">See all</a>
+    </div>
+    <div class="grid-cards" *ngIf="songs.length > 0">
+      <div class="card" *ngFor="let song of songs.slice(0, 8)" (click)="playSong(song)">
+        <div class="card-cover">
+          <img [src]="song.coverUrl || 'assets/default-cover.png'" [alt]="song.title" />
+          <button class="play-overlay btn-play-sm">▶</button>
+        </div>
+        <div class="card-title">{{ song.title }}</div>
+        <div class="card-subtitle">{{ song.artist?.name }}</div>
+      </div>
+    </div>
+    <div *ngIf="songs.length === 0 && !loading" class="empty-state">
+      <span>No songs available yet.</span>
+    </div>
+    <div *ngIf="loading" class="grid-cards">
+      <div class="card skeleton" *ngFor="let i of [1,2,3,4,5,6]" style="height:220px"></div>
+    </div>
+  </section>
+
+  <!-- Artists -->
+  <section class="section">
+    <div class="section-header">
+      <h2>🎤 Featured Artists</h2>
+    </div>
+    <div class="grid-cards" *ngIf="artists.length > 0">
+      <div class="card artist-card" *ngFor="let artist of artists.slice(0, 6)"
+           [routerLink]="['/artist', artist.id]">
+        <div class="artist-cover">
+          <img [src]="artist.imageUrl || 'assets/default-artist.png'" [alt]="artist.name" />
+        </div>
+        <div class="card-title text-center">{{ artist.name }}</div>
+        <div class="card-subtitle text-center d-flex align-center justify-center gap-1">
+          Artist <span *ngIf="artist.verified" class="badge badge-green">✓</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

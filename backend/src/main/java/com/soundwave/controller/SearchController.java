@@ -1,7 +1,7 @@
 package com.soundwave.controller;
 
 import com.soundwave.dto.response.SearchResponse;
-import com.soundwave.service.SearchService;
+import com.soundwave.service.ISearchService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Search", description = "Search songs, artists, and albums")
 public class SearchController {
 
-    private final SearchService searchService;
+    private final ISearchService searchService;
 
     @GetMapping
     @Operation(summary = "Search catalog", description = "Search across songs, artists, and albums by keyword")

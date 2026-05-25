@@ -3,7 +3,7 @@ package com.soundwave.controller;
 import com.soundwave.dto.request.LoginRequest;
 import com.soundwave.dto.request.RegisterRequest;
 import com.soundwave.dto.response.AuthResponse;
-import com.soundwave.service.AuthService;
+import com.soundwave.service.IAuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Authentication", description = "Register and login endpoints")
 public class AuthController {
 
-    private final AuthService authService;
+    private final IAuthService authService;
 
     @PostMapping("/register")
     @Operation(summary = "Register a new user", description = "Creates a new user account and returns a JWT token")

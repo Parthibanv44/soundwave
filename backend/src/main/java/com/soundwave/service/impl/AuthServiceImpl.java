@@ -1,4 +1,4 @@
-package com.soundwave.service;
+package com.soundwave.service.impl;
 
 import com.soundwave.dto.request.LoginRequest;
 import com.soundwave.dto.request.RegisterRequest;
@@ -8,6 +8,7 @@ import com.soundwave.entity.User;
 import com.soundwave.exception.DuplicateEmailException;
 import com.soundwave.repository.UserRepository;
 import com.soundwave.security.JwtTokenProvider;
+import com.soundwave.service.IAuthService;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class AuthService {
+public class AuthServiceImpl implements IAuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -29,6 +30,7 @@ public class AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final MeterRegistry meterRegistry;
 
+    @Override
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         log.info("Registering new user with email: {}", request.getEmail());
@@ -53,6 +55,7 @@ public class AuthService {
         return buildAuthResponse(token, user);
     }
 
+    @Override
     public AuthResponse login(LoginRequest request) {
         log.info("Login attempt for email: {}", request.getEmail());
 

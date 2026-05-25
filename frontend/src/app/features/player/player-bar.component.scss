@@ -1,0 +1,40 @@
+.player-bar {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  padding: 0 1.5rem;
+  height: var(--player-height, 90px);
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border);
+  gap: 1rem;
+}
+.player-empty { justify-content: center; }
+.empty-player-hint { color: var(--text-muted); font-size: 0.875rem; }
+
+/* Song info */
+.player-song { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.player-cover { width: 56px; height: 56px; border-radius: 4px; object-fit: cover; flex-shrink: 0; box-shadow: var(--shadow-sm); }
+.player-song-details { min-width: 0; flex: 1; }
+.player-title { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-artist { font-size: 0.8rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.heart-btn { color: var(--accent); }
+
+/* Controls */
+.player-controls { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.control-buttons { display: flex; align-items: center; gap: 0.25rem; }
+.btn-icon.ctrl { width: 32px; height: 32px; font-size: 1rem; color: var(--text-secondary); &:hover { color: var(--text-primary); } &.active { color: var(--accent); } }
+
+/* Progress */
+.progress-row { display: flex; align-items: center; gap: 0.75rem; width: 100%; }
+.time { font-size: 0.75rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; width: 38px; text-align: center; }
+.progress-bar { flex: 1; cursor: pointer; padding: 0.5rem 0; }
+.progress-track { height: 4px; background: var(--surface-hover); border-radius: var(--radius-full); position: relative; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: var(--radius-full); transition: width 0.1s; }
+.progress-thumb { width: 12px; height: 12px; border-radius: 50%; background: white; position: absolute; top: 50%; transform: translate(-50%, -50%); box-shadow: 0 2px 4px rgba(0,0,0,0.5); opacity: 0; transition: opacity 0.2s; }
+.progress-bar:hover .progress-thumb { opacity: 1; }
+
+/* Volume */
+.player-volume { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; }
+.vol-icon { font-size: 1rem; }
+.volume-slider { -webkit-appearance: none; width: 100px; height: 4px; border-radius: var(--radius-full); background: var(--surface-hover); outline: none; transition: background 0.2s; cursor: pointer;
+  &::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: white; cursor: pointer; } }

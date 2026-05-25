@@ -1,0 +1,6 @@
+.error-banner { background: rgba(226, 33, 52, 0.15); border: 1px solid var(--danger); color: #ff6b6b; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.875rem; }
+.spinner-sm { width: 16px; height: 16px; border: 2px solid rgba(0,0,0,0.3); border-top-color: #000; border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.divider { display: flex; align-items: center; gap: 1rem; color: var(--text-muted); font-size: 0.85rem; &::before,&::after { content:''; flex:1; height:1px; background: var(--border-light); } }
+.demo-creds { background: var(--surface); border-radius: 8px; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.cred-row { display: flex; align-items: center; gap: 0.5rem; }

@@ -2,7 +2,7 @@ package com.soundwave.controller;
 
 import com.soundwave.dto.request.PlaylistRequest;
 import com.soundwave.dto.response.PlaylistResponse;
-import com.soundwave.service.PlaylistService;
+import com.soundwave.service.IPlaylistService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,7 +23,7 @@ import java.util.List;
 @SecurityRequirement(name = "bearerAuth")
 public class PlaylistController {
 
-    private final PlaylistService playlistService;
+    private final IPlaylistService playlistService;
 
     @GetMapping
     @Operation(summary = "Get current user's playlists")

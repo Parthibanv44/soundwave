@@ -1,0 +1,11 @@
+.artist-detail-page { padding-bottom: 2rem; }
+.artist-hero { position: relative; height: 300px; overflow: hidden; display: flex; align-items: flex-end; }
+.hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: blur(8px) brightness(0.5); transform: scale(1.1); }
+.hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, var(--bg-primary) 0%, transparent 100%); }
+.hero-content { position: relative; display: flex; align-items: flex-end; gap: 2rem; padding: 2rem; z-index: 1; }
+.artist-avatar { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 4px solid rgba(255,255,255,0.2); box-shadow: var(--shadow-lg); flex-shrink: 0; }
+.artist-meta { flex: 1; h1 { font-size: 3rem; font-weight: 900; } }
+.artist-type { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; }
+.artist-bio { margin-top: 0.5rem; max-width: 600px; line-height: 1.6; }
+.artist-content { padding: 2rem; }
+.loading-state { display: flex; justify-content: center; padding: 4rem; }

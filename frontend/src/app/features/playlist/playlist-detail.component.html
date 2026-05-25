@@ -1,0 +1,44 @@
+<div class="playlist-detail-page" *ngIf="playlist">
+  <!-- Hero -->
+  <div class="playlist-hero" [style.background-image]="'linear-gradient(to bottom, var(--accent-dark), var(--bg-primary))'">
+    <div class="hero-content">
+      <div class="playlist-cover">
+        <img [src]="playlist.coverUrl || 'https://misc.scdn.co/liked-songs/liked-songs-300.png'"
+             [alt]="playlist.name" />
+      </div>
+      <div class="playlist-meta">
+        <span class="playlist-type">Playlist</span>
+        <h1>{{ playlist.name }}</h1>
+        <p *ngIf="playlist.description" class="text-muted">{{ playlist.description }}</p>
+        <p class="text-sm text-muted">{{ playlist.trackCount }} songs</p>
+        <div class="hero-actions mt-2">
+          <button class="btn-play-lg" (click)="playAll()">▶ Play</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Track List -->
+  <div class="track-list-section">
+    <div class="track-list" *ngIf="playlist.songs && playlist.songs.length > 0">
+      <div class="track-row" *ngFor="let song of playlist.songs; let i = index" (click)="playSong(song)">
+        <div class="track-num">{{ i + 1 }}</div>
+        <div class="track-info">
+          <img [src]="song.coverUrl || 'assets/default-cover.png'" class="track-cover" [alt]="song.title" />
+          <div>
+            <div class="track-title">{{ song.title }}</div>
+            <div class="track-artist">{{ song.artist?.name }}</div>
+          </div>
+        </div>
+        <div class="track-duration">{{ formatDuration(song.durationSecs) }}</div>
+      </div>
+    </div>
+    <div *ngIf="!playlist.songs || playlist.songs.length === 0" class="empty-state">
+      <p>This playlist is empty. Add some songs!</p>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="loading" class="loading-state">
+  <div class="spinner"></div>
+</div>

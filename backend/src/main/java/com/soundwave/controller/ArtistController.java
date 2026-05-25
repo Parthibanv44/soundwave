@@ -2,7 +2,7 @@ package com.soundwave.controller;
 
 import com.soundwave.dto.response.AlbumResponse;
 import com.soundwave.dto.response.ArtistResponse;
-import com.soundwave.service.ArtistService;
+import com.soundwave.service.IArtistService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -21,7 +21,7 @@ import java.util.List;
 @Tag(name = "Artists", description = "Browse artists and manage follows")
 public class ArtistController {
 
-    private final ArtistService artistService;
+    private final IArtistService artistService;
 
     @GetMapping
     @Operation(summary = "List all artists (paginated)")

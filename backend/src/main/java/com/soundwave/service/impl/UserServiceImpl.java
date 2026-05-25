@@ -1,4 +1,4 @@
-package com.soundwave.service;
+package com.soundwave.service.impl;
 
 import com.soundwave.dto.response.SongResponse;
 import com.soundwave.dto.response.UserResponse;
@@ -8,6 +8,8 @@ import com.soundwave.exception.ResourceNotFoundException;
 import com.soundwave.repository.PlayHistoryRepository;
 import com.soundwave.repository.SongRepository;
 import com.soundwave.repository.UserRepository;
+import com.soundwave.service.ISongService;
+import com.soundwave.service.IUserService;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,14 +23,15 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class UserService {
+public class UserServiceImpl implements IUserService {
 
     private final UserRepository userRepository;
     private final SongRepository songRepository;
     private final PlayHistoryRepository playHistoryRepository;
-    private final SongService songService;
+    private final ISongService songService;
     private final MeterRegistry meterRegistry;
 
+    @Override
     @Transactional(readOnly = true)
     public UserResponse getProfile(String email) {
         User user = userRepository.findByEmail(email)
@@ -36,6 +39,7 @@ public class UserService {
         return toResponse(user);
     }
 
+    @Override
     @Transactional(readOnly = true)
     public List<SongResponse> getLikedSongs(String email) {
         User user = userRepository.findByIdWithLikedSongs(
@@ -46,6 +50,7 @@ public class UserService {
                 .map(s -> songService.toResponse(s, user)).collect(Collectors.toList());
     }
 
+    @Override
     @Transactional
     public void likeSong(Long songId, String email) {
         User user = userRepository.findByIdWithLikedSongs(
@@ -60,6 +65,7 @@ public class UserService {
         log.info("User {} liked song {}", email, songId);
     }
 
+    @Override
     @Transactional
     public void unlikeSong(Long songId, String email) {
         User user = userRepository.findByIdWithLikedSongs(
@@ -70,6 +76,7 @@ public class UserService {
         userRepository.save(user);
     }
 
+    @Override
     @Transactional(readOnly = true)
     public List<SongResponse> getRecentHistory(String email, int limit) {
         User user = userRepository.findByEmail(email)
