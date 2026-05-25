@@ -16,8 +16,9 @@
       <button class="btn-icon ctrl" [class.active]="player.isShuffled()"
               (click)="player.toggleShuffle()" title="Shuffle">⇄</button>
       <button class="btn-icon ctrl" (click)="player.previous()" title="Previous">⏮</button>
-      <button class="btn-play" (click)="player.togglePlay()">
-        {{ player.isPlaying() ? '⏸' : '▶' }}
+      <button class="btn-play" (click)="player.togglePlay()" [disabled]="player.state() === 'loading'">
+        <span *ngIf="player.state() === 'loading'" class="spinner"></span>
+        <span *ngIf="player.state() !== 'loading'">{{ player.isPlaying() ? '⏸' : '▶' }}</span>
       </button>
       <button class="btn-icon ctrl" (click)="player.next()" title="Next">⏭</button>
       <button class="btn-icon ctrl" [class.active]="player.isRepeating()"

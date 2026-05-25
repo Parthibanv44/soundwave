@@ -1,5 +1,6 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { Song } from '../models/models';
+import { environment } from '../../../environments/environment';
 
 export type PlayerState = 'playing' | 'paused' | 'stopped' | 'loading';
 
@@ -47,7 +48,16 @@ export class PlayerService {
     this.audio.addEventListener('pause', () => this._state.set('paused'));
     this.audio.addEventListener('ended', () => this.next());
     this.audio.addEventListener('waiting', () => this._state.set('loading'));
-    this.audio.addEventListener('error', () => this._state.set('stopped'));
+    this.audio.addEventListener('error', (event) => {
+      console.error('Audio error event:', {
+        code: this.audio.error?.code,
+        message: this.audio.error?.message,
+        url: this.audio.src,
+        networkState: this.audio.networkState,
+        readyState: this.audio.readyState
+      });
+      this._state.set('stopped');
+    });
   }
 
   playSong(song: Song, queue?: Song[]): void {
@@ -57,10 +67,16 @@ export class PlayerService {
     }
     this._currentSong.set(song);
     this._state.set('loading');
-    this.audio.src = `/api/songs/${song.id}/stream`;
+    const streamUrl = `${environment.apiUrl}/songs/${song.id}/stream`;
+    console.log('Loading audio from:', streamUrl);
+    this.audio.src = streamUrl;
     this.audio.load();
     this.audio.play().catch(err => {
-      console.error('Playback error', err);
+      console.error('Playback error:', {
+        error: err,
+        url: streamUrl,
+        audioError: this.audio.error?.message
+      });
       this._state.set('stopped');
     });
   }
