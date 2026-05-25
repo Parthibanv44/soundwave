@@ -1,4 +1,4 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, inject, computed, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PlayerService } from '../../core/services/player.service';
 
@@ -9,8 +9,16 @@ import { PlayerService } from '../../core/services/player.service';
   templateUrl: './player-bar.component.html',
   styleUrl: './player-bar.component.scss'
 })
-export class PlayerBarComponent {
+export class PlayerBarComponent implements AfterViewInit {
   player = inject(PlayerService);
+  @ViewChild('audioElement') audioElement!: ElementRef<HTMLAudioElement>;
+
+  ngAfterViewInit(): void {
+    // Pass the audio element reference to the player service
+    if (this.audioElement) {
+      this.player.setAudioElement(this.audioElement.nativeElement);
+    }
+  }
 
   formatTime(secs: number): string {
     if (!secs || isNaN(secs)) return '0:00';

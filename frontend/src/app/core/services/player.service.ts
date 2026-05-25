@@ -6,7 +6,7 @@ export type PlayerState = 'playing' | 'paused' | 'stopped' | 'loading';
 
 @Injectable({ providedIn: 'root' })
 export class PlayerService {
-  private audio = new Audio();
+  private audio: HTMLAudioElement | null = null;
 
   // Signal-based state
   private _currentSong = signal<Song | null>(null);
@@ -33,34 +33,59 @@ export class PlayerService {
   );
 
   constructor() {
+    // Initialize with a fallback audio element (in case HTML element is not ready)
+    this.audio = new Audio();
     this.initAudioListeners();
+    if (this.audio) {
+      this.audio.volume = this._volume();
+    }
+  }
+
+  // Called from player-bar component after it's rendered
+  setAudioElement(audioElement: HTMLAudioElement): void {
+    console.log('Audio element set from component');
+    this.audio = audioElement;
     this.audio.volume = this._volume();
+    this.initAudioListeners();
   }
 
   private initAudioListeners(): void {
+    if (!this.audio) return;
+    
     this.audio.addEventListener('timeupdate', () => {
-      this._progress.set(this.audio.currentTime);
+      if (this.audio) this._progress.set(this.audio.currentTime);
     });
     this.audio.addEventListener('durationchange', () => {
-      this._duration.set(this.audio.duration || 0);
+      if (this.audio) this._duration.set(this.audio.duration || 0);
     });
     this.audio.addEventListener('playing', () => this._state.set('playing'));
     this.audio.addEventListener('pause', () => this._state.set('paused'));
     this.audio.addEventListener('ended', () => this.next());
     this.audio.addEventListener('waiting', () => this._state.set('loading'));
-    this.audio.addEventListener('error', (event) => {
-      console.error('Audio error event:', {
-        code: this.audio.error?.code,
-        message: this.audio.error?.message,
-        url: this.audio.src,
-        networkState: this.audio.networkState,
-        readyState: this.audio.readyState
-      });
-      this._state.set('stopped');
+    this.audio.addEventListener('canplay', () => this.onAudioCanPlay());
+    this.audio.addEventListener('error', (event) => this.onAudioError(event));
+  }
+
+  onAudioCanPlay(): void {
+    console.log('Audio can play - playback ready');
+  }
+
+  onAudioError(event: Event): void {
+    console.error('Audio error event:', {
+      code: this.audio?.error?.code,
+      message: this.audio?.error?.message,
+      url: this.audio?.src,
+      networkState: this.audio?.networkState,
+      readyState: this.audio?.readyState
     });
+    this._state.set('stopped');
   }
 
   playSong(song: Song, queue?: Song[]): void {
+    if (!this.audio) {
+      console.error('Audio element not initialized');
+      return;
+    }
     if (queue) {
       this._queue.set(queue);
       this._queueIndex.set(queue.findIndex(s => s.id === song.id));
@@ -68,20 +93,22 @@ export class PlayerService {
     this._currentSong.set(song);
     this._state.set('loading');
     const streamUrl = `${environment.apiUrl}/songs/${song.id}/stream`;
-    console.log('Loading audio from:', streamUrl);
+    console.log('Loading audio from:', streamUrl, 'Song ID:', song.id);
     this.audio.src = streamUrl;
     this.audio.load();
     this.audio.play().catch(err => {
       console.error('Playback error:', {
         error: err,
         url: streamUrl,
-        audioError: this.audio.error?.message
+        audioError: this.audio?.error?.message,
+        songId: song.id
       });
       this._state.set('stopped');
     });
   }
 
   togglePlay(): void {
+    if (!this.audio) return;
     if (this.audio.paused) {
       this.audio.play();
     } else {
@@ -112,13 +139,13 @@ export class PlayerService {
   }
 
   seek(seconds: number): void {
-    this.audio.currentTime = seconds;
+    if (this.audio) this.audio.currentTime = seconds;
   }
 
   setVolume(value: number): void {
     const clamped = Math.max(0, Math.min(1, value));
     this._volume.set(clamped);
-    this.audio.volume = clamped;
+    if (this.audio) this.audio.volume = clamped;
   }
 
   toggleShuffle(): void { this._isShuffled.update(v => !v); }
