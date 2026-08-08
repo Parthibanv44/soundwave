@@ -14,6 +14,13 @@ export const environment = {
       login: '/auth/login',
       register: '/auth/register',
       logout: '/auth/logout'
+    },
+    user: {
+      profile: '/users/profile',
+      stats: '/users/stats'
+    },
+    library: {
+      recentlyPlayed: '/library/recently-played'
     }
   }
 };

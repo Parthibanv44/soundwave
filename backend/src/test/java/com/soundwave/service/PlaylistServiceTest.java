@@ -6,6 +6,7 @@ import com.soundwave.entity.Playlist;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import com.soundwave.entity.Song;
+import com.soundwave.service.impl.PlaylistServiceImpl;
 import com.soundwave.entity.User;
 import com.soundwave.exception.ResourceNotFoundException;
 import com.soundwave.exception.UnauthorizedException;
@@ -33,15 +34,21 @@ import static org.mockito.Mockito.*;
 @DisplayName("PlaylistService Unit Tests")
 class PlaylistServiceTest {
 
-    @Mock private PlaylistRepository playlistRepository;
-    @Mock private UserRepository userRepository;
-    @Mock private SongRepository songRepository;
-    @Mock private SongService songService;
-    @Mock private MeterRegistry meterRegistry;
-    @Mock private Counter counter;
+    @Mock
+    private PlaylistRepository playlistRepository;
+    @Mock
+    private UserRepository userRepository;
+    @Mock
+    private SongRepository songRepository;
+    @Mock
+    private ISongService songService;
+    @Mock
+    private MeterRegistry meterRegistry;
+    @Mock
+    private Counter counter;
 
     @InjectMocks
-    private PlaylistService playlistService;
+    private PlaylistServiceImpl playlistService;
 
     private User owner;
     private Playlist playlist;

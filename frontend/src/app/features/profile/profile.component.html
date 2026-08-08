@@ -1,0 +1,222 @@
+<div class="profile-container" *ngIf="!isLoading()">
+  <!-- Profile Header -->
+  <div class="profile-header" *ngIf="userProfile() as profile">
+    <div class="profile-cover-bg"></div>
+    <div class="profile-content">
+      <img *ngIf="profile.user.avatarUrl" [src]="profile.user.avatarUrl" alt="avatar" class="profile-avatar" />
+      <div *ngIf="!profile.user.avatarUrl" class="profile-avatar-placeholder">{{ getFirstLetterOfUsername(profile.user.username) }}</div>
+      
+      <div class="profile-info">
+        <div class="profile-label">PROFILE</div>
+        <h1 class="profile-name">{{ profile.user.displayName || profile.user.username }}</h1>
+        <p class="profile-bio" *ngIf="profile.user.bio">{{ profile.user.bio }}</p>
+        
+        <div class="profile-stats">
+          <div class="stat-item">
+            <div class="stat-value">{{ formatNumber(profile.stats.totalSongsLiked) }}</div>
+            <div class="stat-label">Liked Songs</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">{{ formatNumber(profile.stats.totalPlaylistsCreated) }}</div>
+            <div class="stat-label">Playlists</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">{{ formatNumber(profile.stats.totalFollowers) }}</div>
+            <div class="stat-label">Followers</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">{{ formatNumber(profile.stats.totalFollowing) }}</div>
+            <div class="stat-label">Following</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="profile-tabs">
+    <button [class.active]="activeTab() === 'overview'" (click)="activeTab.set('overview')" class="tab-btn">
+      Overview
+    </button>
+    <button [class.active]="activeTab() === 'capsule'" (click)="activeTab.set('capsule')" class="tab-btn">
+      Sound Capsule
+    </button>
+    <button [class.active]="activeTab() === 'stats'" (click)="activeTab.set('stats')" class="tab-btn">
+      Statistics
+    </button>
+  </div>
+
+  <!-- Overview Tab -->
+  <div class="tab-content" *ngIf="activeTab() === 'overview' && userProfile() as profile">
+    <!-- Top Artists -->
+    <section class="profile-section">
+      <h2 class="section-title">Your Top Artists</h2>
+      <div class="artists-grid">
+        <div *ngFor="let artist of profile.topArtists.slice(0, 6)" class="artist-card">
+          <div class="artist-image" [style.background]="'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'">
+            <div class="artist-avatar" *ngIf="artist.imageUrl; else noImage">
+              <img [src]="artist.imageUrl" [alt]="artist.name" />
+            </div>
+            <ng-template #noImage>
+              <div class="artist-placeholder">{{ artist.name.charAt(0).toUpperCase() }}</div>
+            </ng-template>
+          </div>
+          <div class="artist-info">
+            <h3 class="artist-name">{{ artist.name }}</h3>
+            <p class="artist-genre" *ngIf="artist.genres">{{ artist.genres.join(', ') }}</p>
+            <p class="artist-followers" *ngIf="artist.followersCount">{{ formatNumber(artist.followersCount) }} followers</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top Songs -->
+    <section class="profile-section">
+      <h2 class="section-title">Your Top Songs</h2>
+      <div class="songs-list">
+        <div *ngFor="let song of profile.topSongs.slice(0, 10)" class="song-item">
+          <div class="song-cover">
+            <img *ngIf="song.coverUrl" [src]="song.coverUrl" [alt]="song.title" />
+            <div *ngIf="!song.coverUrl" class="cover-placeholder">🎵</div>
+          </div>
+          <div class="song-info">
+            <div class="song-title">{{ song.title }}</div>
+            <div class="song-artist">{{ song.artist.name }}</div>
+          </div>
+          <button class="play-btn" (click)="playSong(song)">▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recently Played -->
+    <section class="profile-section" *ngIf="profile.recentlyPlayed && profile.recentlyPlayed.length > 0">
+      <h2 class="section-title">Recently Played</h2>
+      <div class="recently-played-grid">
+        <div *ngFor="let song of profile.recentlyPlayed.slice(0, 12)" class="recently-played-card">
+          <div class="played-cover" (click)="playSong(song)">
+            <img *ngIf="song.coverUrl" [src]="song.coverUrl" [alt]="song.title" />
+            <div *ngIf="!song.coverUrl" class="cover-placeholder">🎵</div>
+            <button class="play-overlay">▶</button>
+          </div>
+          <div class="played-info">
+            <p class="played-title">{{ song.title }}</p>
+            <p class="played-artist">{{ song.artist.name }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Sound Capsule Tab -->
+  <div class="tab-content" *ngIf="activeTab() === 'capsule'">
+    <div class="capsule-container" *ngIf="selectedCapsule() as capsule; else noCapsule">
+      <div class="capsule-header">
+        <h2 class="capsule-year">{{ capsule.year }} Sound Capsule</h2>
+        <p class="capsule-title">{{ capsule.title }}</p>
+        <p class="capsule-desc" *ngIf="capsule.description">{{ capsule.description }}</p>
+        
+        <div class="capsule-stats">
+          <div class="capsule-stat">
+            <div class="stat-big">{{ capsule.totalMinutesListened }}</div>
+            <div class="stat-label">Minutes Listened</div>
+          </div>
+          <div class="capsule-stat">
+            <div class="stat-big">{{ capsule.topSongs.length }}</div>
+            <div class="stat-label">Top Songs</div>
+          </div>
+          <div class="capsule-stat">
+            <div class="stat-big">{{ capsule.topArtists.length }}</div>
+            <div class="stat-label">Top Artists</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Capsule Top Songs -->
+      <div class="capsule-section">
+        <h3 class="subsection-title">Top Songs of {{ capsule.year }}</h3>
+        <div class="songs-list">
+          <div *ngFor="let song of capsule.topSongs; let i = index" class="song-item">
+            <span class="song-rank">{{ i + 1 }}</span>
+            <div class="song-cover-small">
+              <img *ngIf="song.coverUrl" [src]="song.coverUrl" [alt]="song.title" />
+            </div>
+            <div class="song-info">
+              <div class="song-title">{{ song.title }}</div>
+              <div class="song-artist">{{ song.artist.name }}</div>
+            </div>
+            <button class="play-btn" (click)="playSong(song)">▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Capsule Top Artists -->
+      <div class="capsule-section">
+        <h3 class="subsection-title">Top Artists of {{ capsule.year }}</h3>
+        <div class="artists-grid">
+          <div *ngFor="let artist of capsule.topArtists" class="artist-card-small">
+            <div class="artist-avatar-small">{{ artist.name.charAt(0).toUpperCase() }}</div>
+            <p class="artist-name-small">{{ artist.name }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noCapsule>
+      <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h3>No Sound Capsule Yet</h3>
+        <p>Start listening to create your sound capsule</p>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- Statistics Tab -->
+  <div class="tab-content" *ngIf="activeTab() === 'stats' && userProfile() as profile">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-title">Total Genres Enjoyed</div>
+        <div class="stat-large">{{ profile.topGenres.length }}</div>
+        <div class="genres-list">
+          <span *ngFor="let genre of profile.topGenres.slice(0, 5)" class="genre-tag">{{ genre }}</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">Average Play Time</div>
+        <div class="stat-large">{{ profile.stats.totalSongsLiked > 0 ? (profile.stats.totalSongsLiked / 10) : 0 | number:'1.0-0' }}</div>
+        <div class="stat-description">songs per session</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">Favorite Genre</div>
+        <div class="stat-large">{{ profile.topGenres[0] || 'N/A' }}</div>
+        <div class="stat-description">most played</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">Account Age</div>
+        <div class="stat-large">{{ getAccountAge() }}</div>
+        <div class="stat-description">years on SoundWave</div>
+      </div>
+    </div>
+
+    <!-- Detailed Genre Breakdown -->
+    <div class="genre-breakdown">
+      <h3 class="subsection-title">Genre Breakdown</h3>
+      <div class="genre-bars">
+        <div *ngFor="let genre of profile.topGenres" class="genre-bar-item">
+          <span class="genre-name">{{ genre }}</span>
+          <div class="bar-container">
+            <div class="bar-fill" [style.width.%]="(profile.topGenres.indexOf(genre) + 1) * 20"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div class="loading-state" *ngIf="isLoading()">
+  <div class="spinner"></div>
+  <p>Loading your profile...</p>
+</div>

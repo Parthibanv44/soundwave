@@ -7,6 +7,7 @@ import com.soundwave.entity.User;
 import com.soundwave.exception.DuplicateEmailException;
 import com.soundwave.repository.UserRepository;
 import com.soundwave.security.JwtTokenProvider;
+import com.soundwave.service.impl.AuthServiceImpl;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,7 +48,7 @@ class AuthServiceTest {
     private Counter counter;
 
     @InjectMocks
-    private AuthService authService;
+    private AuthServiceImpl authService;
 
     private RegisterRequest registerRequest;
     private User savedUser;

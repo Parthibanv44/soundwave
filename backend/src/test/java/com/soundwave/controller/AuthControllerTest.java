@@ -7,7 +7,7 @@ import com.soundwave.dto.response.AuthResponse;
 import com.soundwave.dto.response.UserResponse;
 import com.soundwave.security.CustomUserDetailsService;
 import com.soundwave.security.JwtTokenProvider;
-import com.soundwave.service.AuthService;
+import com.soundwave.service.IAuthService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +33,7 @@ class AuthControllerTest {
     private ObjectMapper objectMapper;
 
     @MockBean
-    private AuthService authService;
+    private IAuthService authService;
 
     // Required by Spring Security auto-config in @WebMvcTest
     @MockBean
@@ -64,9 +64,9 @@ class AuthControllerTest {
         when(authService.register(any(RegisterRequest.class))).thenReturn(mockAuthResponse());
 
         mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request))
-                        .with(csrf()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request))
+                .with(csrf()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.token").value("test-jwt-token"))
                 .andExpect(jsonPath("$.user.email").value("test@example.com"));
@@ -82,9 +82,9 @@ class AuthControllerTest {
         request.setPassword("password123");
 
         mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request))
-                        .with(csrf()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request))
+                .with(csrf()))
                 .andExpect(status().isBadRequest());
     }
 
@@ -99,9 +99,9 @@ class AuthControllerTest {
         when(authService.login(any(LoginRequest.class))).thenReturn(mockAuthResponse());
 
         mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request))
-                        .with(csrf()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request))
+                .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").exists())
                 .andExpect(jsonPath("$.tokenType").value("Bearer"));

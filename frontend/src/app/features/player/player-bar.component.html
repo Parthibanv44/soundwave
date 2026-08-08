@@ -1,10 +1,6 @@
+<audio #audioElement hidden crossorigin="anonymous" (canplay)="player.onAudioCanPlay()" (error)="player.onAudioError($event)"></audio>
+
 <div class="player-bar" *ngIf="player.currentSong() as song">
-  <!-- Hidden Audio Element -->
-  <audio #audioElement 
-         crossorigin="anonymous"
-         (canplay)="player.onAudioCanPlay()"
-         (error)="player.onAudioError($event)">
-  </audio>
   <!-- Song Info -->
   <div class="player-song">
     <img [src]="song.coverUrl || 'assets/default-cover.png'"
