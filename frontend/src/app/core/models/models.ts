@@ -4,6 +4,9 @@ export interface User {
   id: number;
   email: string;
   username: string;
+  displayName?: string;
+  bio?: string;
+  createdAt?: string;
   role: 'USER' | 'ADMIN';
   avatarUrl?: string;
 }
@@ -15,6 +18,7 @@ export interface Artist {
   imageUrl?: string;
   verified: boolean;
   followersCount?: number;
+  genres?: string[];
 }
 
 export interface Album {
@@ -48,6 +52,37 @@ export interface Playlist {
   isPublic: boolean;
   trackCount: number;
   songs?: Song[];
+}
+
+export interface SoundCapsule {
+  id: number;
+  year: number;
+  title: string;
+  description?: string;
+  topSongs: Song[];
+  topArtists: Artist[];
+  topGenres: string[];
+  totalMinutesListened: number;
+}
+
+export interface RecentlyPlayedItem {
+  song: Song;
+  playedAt: string;
+}
+
+export interface UserProfile {
+  user: User;
+  topArtists: Artist[];
+  topSongs: Song[];
+  topGenres: string[];
+  recentlyPlayed: Song[];
+  soundCapsules: SoundCapsule[];
+  stats: {
+    totalSongsLiked: number;
+    totalPlaylistsCreated: number;
+    totalFollowers: number;
+    totalFollowing: number;
+  };
 }
 
 export interface AuthResponse {

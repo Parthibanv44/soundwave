@@ -9,6 +9,7 @@ export type PlayerState = 'playing' | 'paused' | 'stopped' | 'loading';
 @Injectable({ providedIn: 'root' })
 export class PlayerService {
   private audio: HTMLAudioElement | null = null;
+  private audioListenersAttached = false;
   private persistence = inject(PersistenceService);
   private library = inject(LibraryService);
   private songsById: Map<number, Song> = new Map();
@@ -38,25 +39,30 @@ export class PlayerService {
     this._duration() > 0 ? (this._progress() / this._duration()) * 100 : 0
   );
 
-  constructor() {
-    this.audio = new Audio();
-    this.initAudioListeners();
-    if (this.audio) {
-      this.audio.volume = this._volume();
-    }
-  }
+  constructor() {}
 
   // Called from player-bar component after it's rendered
   setAudioElement(audioElement: HTMLAudioElement): void {
-    console.log('Audio element set from component');
+    if (this.audio === audioElement) return;
     this.audio = audioElement;
     this.audio.volume = this._volume();
     this.initAudioListeners();
   }
 
+  private getAudioElement(): HTMLAudioElement {
+    if (!this.audio) {
+      this.audio = new Audio();
+      this.audio.crossOrigin = 'anonymous';
+      this.audio.volume = this._volume();
+      this.initAudioListeners();
+    }
+    return this.audio;
+  }
+
   private initAudioListeners(): void {
-    if (!this.audio) return;
-    
+    if (!this.audio || this.audioListenersAttached) return;
+    this.audioListenersAttached = true;
+
     this.audio.addEventListener('timeupdate', () => {
       if (this.audio) this._progress.set(this.audio.currentTime);
     });

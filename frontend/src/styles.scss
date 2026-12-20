@@ -55,6 +55,11 @@
   padding: 0;
 }
 
+html,
+body {
+  height: 100%;
+}
+
 html {
   font-size: 16px;
   scroll-behavior: smooth;
@@ -71,7 +76,9 @@ body {
   color: var(--text-primary);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 100%;
 }
 
 /* ===== Typography ===== */

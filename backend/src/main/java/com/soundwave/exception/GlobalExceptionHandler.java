@@ -12,8 +12,12 @@ import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.MediaType;
+import org.springframework.http.converter.HttpMessageNotWritableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -27,6 +31,23 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ErrorResponse.of(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleStaticResourceNotFound(NoResourceFoundException ex,
+            HttpServletRequest request) {
+        log.warn("Static resource not found: {} {}", request.getMethod(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(ErrorResponse.of(HttpStatus.NOT_FOUND.value(), "Static resource not found"));
+    }
+
+    @ExceptionHandler(HttpMessageNotWritableException.class)
+    public ResponseEntity<String> handleMessageNotWritable(HttpMessageNotWritableException ex) {
+        log.error("Cannot write error response: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .contentType(MediaType.TEXT_PLAIN)
+                .body("Unable to render error response.");
     }
 
     @ExceptionHandler(DuplicateEmailException.class)
@@ -49,7 +70,7 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(401, "Invalid email or password"));
     }
 
-    @ExceptionHandler({DisabledException.class, LockedException.class})
+    @ExceptionHandler({ DisabledException.class, LockedException.class })
     public ResponseEntity<ErrorResponse> handleAccountStatus(AuthenticationException ex) {
         log.warn("Account status exception: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)

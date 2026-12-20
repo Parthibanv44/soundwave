@@ -6,6 +6,7 @@ import com.soundwave.entity.Song;
 import com.soundwave.exception.ResourceNotFoundException;
 import com.soundwave.repository.SongRepository;
 import com.soundwave.repository.UserRepository;
+import com.soundwave.service.impl.SongServiceImpl;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,14 +31,19 @@ import static org.mockito.Mockito.*;
 @DisplayName("SongService Unit Tests")
 class SongServiceTest {
 
-    @Mock private SongRepository songRepository;
-    @Mock private UserRepository userRepository;
-    @Mock private MeterRegistry meterRegistry;
-    @Mock private Counter counter;
-    @Mock private AtomicInteger activeStreamsCounter;
+    @Mock
+    private SongRepository songRepository;
+    @Mock
+    private UserRepository userRepository;
+    @Mock
+    private MeterRegistry meterRegistry;
+    @Mock
+    private Counter counter;
+    @Mock
+    private AtomicInteger activeStreamsCounter;
 
     @InjectMocks
-    private SongService songService;
+    private SongServiceImpl songService;
 
     private Song testSong;
     private Artist testArtist;

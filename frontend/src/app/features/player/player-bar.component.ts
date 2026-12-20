@@ -13,10 +13,9 @@ import { LibraryService } from '../../core/services/library.service';
 export class PlayerBarComponent implements AfterViewInit {
   player = inject(PlayerService);
   library = inject(LibraryService);
-  @ViewChild('audioElement') audioElement!: ElementRef<HTMLAudioElement>;
+  @ViewChild('audioElement', { static: true }) audioElement!: ElementRef<HTMLAudioElement>;
 
   ngAfterViewInit(): void {
-    // Pass the audio element reference to the player service
     if (this.audioElement) {
       this.player.setAudioElement(this.audioElement.nativeElement);
     }
